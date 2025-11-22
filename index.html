@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أتوبيس كومبليت</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fbbf24 0%, #fb923c 50%, #ef4444 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .container-wide {
+            max-width: 900px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .emoji {
+            font-size: 60px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #d97706 0%, #dc2626 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 28px;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 18px;
+            margin-bottom: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #fb923c;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:not(:disabled):hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #3b82f6 0%, #9333ea 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #ec4899 100%);
+            color: white;
+        }
+
+        .btn-gray {
+            background: #6b7280;
+            color: white;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #6b7280;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            height: 1px;
+            background: #d1d5db;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .room-code {
+            display: inline-block;
+            background: linear-gradient(135deg, #fbbf24 0%, #fb923c 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .players-list {
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .player-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-name {
+            font-weight: bold;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fb923c;
+        }
+
+        .badge {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .letter-btn {
+            background: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
+            color: white;
+            padding: 16px 0;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .game-header {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timer {
+            text-align: center;
+        }
+
+        .timer-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .timer-value.warning {
+            color: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .selected-letter {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #d97706 0%, #dc2626 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .categories {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .category-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .category-label {
+            width: 100px;
+            font-weight: bold;
+            color: #1f2937;
+            text-align: right;
+        }
+
+        .category-input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .category-input:disabled {
+            background: #f3f4f6;
+        }
+
+        .success-box {
+            background: #d1fae5;
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .success-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #047857;
+            margin-bottom: 8px;
+        }
+
+        .results-grid {
+            margin-bottom: 24px;
+        }
+
+        .result-item {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-name {
+            font-weight: bold;
+            font-size: 18px;
+            color: #1f2937;
+        }
+
+        .result-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fb923c;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .answer-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .answer-label {
+            color: #6b7280;
+        }
+
+        .answer-value {
+            font-weight: bold;
+        }
+
+        .answer-correct {
+            color: #10b981;
+        }
+
+        .answer-incorrect {
+            color: #ef4444;
+        }
+
+        .leaderboard-item {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .leaderboard-1 {
+            background: linear-gradient(135deg, #fbbf24 0%, #fb923c 100%);
+            color: white;
+        }
+
+        .leaderboard-2 {
+            background: #e5e7eb;
+        }
+
+        .leaderboard-3 {
+            background: #fed7aa;
+        }
+
+        .leaderboard-other {
+            background: #f9fafb;
+        }
+
+        .rank {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .waiting-message {
+            text-align: center;
+            padding: 40px;
+            background: #f9fafb;
+            border-radius: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Setup Screen -->
+    <div id="setupScreen" class="container">
+        <div class="emoji">🚌</div>
+        <h1>أتوبيس كومبليت</h1>
+        <p class="subtitle">لعب أونلاين مع أصحابك!</p>
+        
+        <input type="text" id="playerNameInput" placeholder="اسمك">
+        
+        <button class="btn-primary" onclick="createRoom()">إنشاء غرفة جديدة 🎮</button>
+        
+        <div class="divider">أو</div>
+        
+        <input type="text" id="roomCodeInput" placeholder="كود الغرفة" maxlength="6" style="text-align: center;">
+        
+        <button class="btn-secondary" onclick="joinRoom()">انضم للغرفة 🚪</button>
+    </div>
+
+    <!-- Lobby Screen -->
+    <div id="lobbyScreen" class="container hidden">
+        <div class="emoji">🚌</div>
+        <h2>غرفة الانتظار</h2>
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div class="room-code" id="lobbyRoomCode"></div>
+            <p class="subtitle">شارك هذا الكود مع أصحابك!</p>
+        </div>
+        
+        <div class="players-list">
+            <h3 style="margin-bottom: 16px;">اللاعبين (<span id="playerCount">0</span>)</h3>
+            <div id="playersContainer"></div>
+        </div>
+        
+        <div id="hostControls" class="hidden">
+            <h3 style="text-align: center; margin-bottom: 16px; color: #1f2937;">اختر الحرف</h3>
+            <div class="letters-grid" id="lettersGrid"></div>
+        </div>
+        
+        <div id="waitingMessage" class="waiting-message hidden">
+            <p style="font-size: 20px; color: #6b7280;">في انتظار الرئيس ليبدأ اللعبة...</p>
+        </div>
+        
+        <button class="btn-gray" onclick="leaveRoom()">مغادرة الغرفة</button>
+    </div>
+
+    <!-- Playing Screen -->
+    <div id="playingScreen" class="container container-wide hidden">
+        <div class="game-header">
+            <div class="timer">
+                <div style="font-size: 14px; color: #6b7280;">الوقت المتبقي</div>
+                <div class="timer-value" id="timerValue">60ث</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">الحرف</div>
+                <div class="selected-letter" id="currentLetter"></div>
+            </div>
+            <div style="text-align: left;">
+                <div style="font-size: 14px; color: #6b7280;">الغرفة</div>
+                <div style="font-size: 20px; font-weight: bold; color: #1f2937;" id="playingRoomCode"></div>
+            </div>
+        </div>
+
+        <div class="categories" id="categoriesContainer"></div>
+
+        <div id="completedBox" class="success-box hidden">
+            <div class="success-icon">✅</div>
+            <div class="success-text">تم إرسال إجاباتك!</div>
+            <p style="color: #6b7280;">في انتظار باقي اللاعبين...</p>
+        </div>
+
+        <button id="completeBtn" class="btn-danger" onclick="submitAnswers()">كومبليت! 🎯</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="container container-wide hidden">
+        <div class="emoji">🏆</div>
+        <h2>النتائج</h2>
+        <p class="subtitle">الحرف: <span id="resultsLetter"></span></p>
+
+        <div style="margin-bottom: 32px;">
+            <h3 style="text-align: center; margin-bottom: 16px; color: #1f2937;">الترتيب العام</h3>
+            <div id="leaderboardContainer"></div>
+        </div>
+
+        <div id="detailedResultsContainer" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 16px; color: #1f2937;">تفاصيل الجولة</h3>
+            <div id="detailedResults"></div>
+        </div>
+
+        <div id="hostResultControls" class="hidden">
+            <button class="btn-primary" onclick="startNewRound()">جولة جديدة 🎮</button>
+        </div>
+        
+        <button class="btn-gray" onclick="leaveRoom()">مغادرة الغرفة</button>
+    </div>
+
+    <script>
+        const arabicLetters = ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'];
+        const categories = [
+            { name: 'ولد', value: '' },
+            { name: 'بنت', value: '' },
+            { name: 'حيوان', value: '' },
+            { name: 'نبات', value: '' },
+            { name: 'جماد', value: '' },
+            { name: 'بلاد', value: '' },
+            { name: 'مهنة', value: '' },
+            { name: 'أكلة', value: '' }
+        ];
+
+        let gameState = 'setup';
+        let playerName = '';
+        let roomCode = '';
+        let playerId = '';
+        let isHost = false;
+        let players = [];
+        let selectedLetter = '';
+        let timeLeft = 60;
+        let gameActive = false;
+        let hasCompleted = false;
+        let results = [];
+        let timerInterval = null;
+        let loadInterval = null;
+
+        function generateRoomCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        function generatePlayerId() {
+            return Date.now().toString() + Math.random().toString(36).substring(2, 9);
+        }
+
+        function showScreen(screen) {
+            document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+            document.getElementById(screen + 'Screen').classList.remove('hidden');
+            gameState = screen;
+        }
+
+        async function createRoom() {
+            playerName = document.getElementById('playerNameInput').value.trim();
+            if (!playerName) return alert('الرجاء إدخال اسمك');
+
+            roomCode = generateRoomCode();
+            playerId = generatePlayerId();
+            isHost = true;
+
+            const newPlayer = {
+                id: playerId,
+                name: playerName,
+                isHost: true,
+                score: 0
+            };
+
+            await window.storage.set(`game:${roomCode}`, JSON.stringify({
+                players: [newPlayer],
+                gameState: 'lobby',
+                selectedLetter: '',
+                gameActive: false,
+                timeLeft: 60,
+                results: []
+            }), true);
+
+            players = [newPlayer];
+            showLobby();
+        }
+
+        async function joinRoom() {
+            playerName = document.getElementById('playerNameInput').value.trim();
+            roomCode = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+            
+            if (!playerName || !roomCode) {
+                return alert('الرجاء إدخال اسمك وكود الغرفة');
+            }
+
+            try {
+                const gameData = await window.storage.get(`game:${roomCode}`, true);
+                if (!gameData) {
+                    return alert('الغرفة غير موجودة!');
+                }
+
+                const game = JSON.parse(gameData.value);
+                playerId = generatePlayerId();
+
+                if (game.players.find(p => p.name === playerName)) {
+                    return alert('يوجد لاعب بنفس الاسم!');
+                }
+
+                const newPlayer = {
+                    id: playerId,
+                    name: playerName,
+                    isHost: false,
+                    score: 0
+                };
+
+                game.players.push(newPlayer);
+                await window.storage.set(`game:${roomCode}`, JSON.stringify(game), true);
+
+                isHost = false;
+                players = game.players;
+                
+                if (game.gameState === 'playing') {
+                    selectedLetter = game.selectedLetter;
+                    timeLeft = game.timeLeft;
+                    gameActive = game.gameActive;
+                    showPlaying();
+                } else if (game.gameState === 'results') {
+                    selectedLetter = game.selectedLetter;
+                    results = game.results || [];
+                    players = game.players;
+                    showResults();
+                } else {
+                    showLobby();
+                }
+            } catch (error) {
+                alert('خطأ في الانضمام للغرفة!');
+            }
+        }
+
+        function showLobby() {
+            showScreen('lobby');
+            document.getElementById('lobbyRoomCode').textContent = roomCode;
+            updatePlayersList();
+            
+            if (isHost) {
+                document.getElementById('hostControls').classList.remove('hidden');
+                document.getElementById('waitingMessage').classList.add('hidden');
+                renderLetters();
+            } else {
+                document.getElementById('hostControls').classList.add('hidden');
+                document.getElementById('waitingMessage').classList.remove('hidden');
+            }
+
+            startLoadInterval();
+        }
+
+        function updatePlayersList() {
+            const container = document.getElementById('playersContainer');
+            document.getElementById('playerCount').textContent = players.length;
+            
+            container.innerHTML = players.map(player => `
+                <div class="player-item">
+                    <div class="player-name">
+                        ${player.isHost ? '👑' : ''}
+                        ${player.name}
+                        ${player.isHost ? '<span class="badge">رئيس</span>' : ''}
+                    </div>
+                    <div class="player-score">${player.score}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderLetters() {
+            const grid = document.getElementById('lettersGrid');
+            grid.innerHTML = arabicLetters.map(letter => 
+                `<button class="letter-btn" onclick="startGame('${letter}')">${letter}</button>`
+            ).join('');
+        }
+
+        async function startGame(letter) {
+            if (!isHost) return;
+
+            selectedLetter = letter;
+            gameActive = true;
+            timeLeft = 60;
+            hasCompleted = false;
+            results = [];
+
+            await updateGameState({
+                selectedLetter: letter,
+                gameActive: true,
+                gameState: 'playing',
+                timeLeft: 60,
+                results: []
+            });
+
+            showPlaying();
+        }
+
+        function showPlaying() {
+            showScreen('playing');
+            document.getElementById('currentLetter').textContent = selectedLetter;
+            document.getElementById('playingRoomCode').textContent = roomCode;
+            
+            renderCategories();
+            startTimer();
+            startLoadInterval();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = categories.map((cat, index) => `
+                <div class="category-row">
+                    <label class="category-label">${cat.name}</label>
+                    <input type="text" 
+                           class="category-input" 
+                           id="cat${index}" 
+                           placeholder="اكتب ${cat.name} بحرف ${selectedLetter}..."
+                           ${hasCompleted ? 'disabled' : ''}>
+                </div>
+            `).join('');
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(async () => {
+                if (gameActive && timeLeft > 0 && !hasCompleted) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (isHost) {
+                        await updateGameState({ timeLeft });
+                    }
+                    
+                    if (timeLeft === 0 && isHost) {
+                        await handleTimeUp();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timer = document.getElementById('timerValue');
+            timer.textContent = timeLeft + 'ث';
+            
+            if (timeLeft <= 10) {
+                timer.classList.add('warning');
+            } else {
+                timer.classList.remove('warning');
+            }
+        }
+
+        async function submitAnswers() {
+            if (hasCompleted || !gameActive) return;
+
+            let score = 0;
+            const answers = {};
+
+            categories.forEach((cat, index) => {
+                const value = document.getElementById(`cat${index}`).value.trim();
+                answers[cat.name] = value;
+                if (value && value.startsWith(selectedLetter)) {
+                    score += 10;
+                }
+            });
+
+            const result = {
+                playerId: playerId,
+                playerName: players.find(p => p.id === playerId)?.name || 'لاعب',
+                score: score,
+                answers: answers,
+                timeCompleted: 60 - timeLeft
+            };
+
+            try {
+                const gameData = await window.storage.get(`game:${roomCode}`, true);
+                const game = JSON.parse(gameData.value);
+
+                if (!game.results) game.results = [];
+                
+                const existingIndex = game.results.findIndex(r => r.playerId === playerId);
+                if (existingIndex !== -1) {
+                    game.results[existingIndex] = result;
+                } else {
+                    game.results.push(result);
+                }
+
+                const playerIndex = game.players.findIndex(p => p.id === playerId);
+                if (playerIndex !== -1) {
+                    game.players[playerIndex].score += score;
+                }
+
+                await window.storage.set(`game:${roomCode}`, JSON.stringify(game), true);
+
+                hasCompleted = true;
+                document.getElementById('completedBox').classList.remove('hidden');
+                document.getElementById('completeBtn').classList.add('hidden');
+                renderCategories();
+            } catch (error) {
+                console.error('Error submitting answers:', error);
+            }
+        }
+
+        async function handleTimeUp() {
+            if (!isHost) return;
+
+            gameActive = false;
+            clearInterval(timerInterval);
+
+            await updateGameState({
+                gameActive: false,
+                gameState: 'results'
+            });
+
+            showResults();
+        }
+
+        function showResults() {
+            showScreen('results');
+            document.getElementById('resultsLetter').textContent = selectedLetter;
+            
+            const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+            
+            const leaderboard = document.getElementById('leaderboardContainer');
+            leaderboard.innerHTML = sortedPlayers.map((player, index) => {
+                const rankClass = index === 0 ? 'leaderboard-1' : 
+                                 index === 1 ? 'leaderboard-2' : 
+                                 index === 2 ? 'leaderboard-3' : 'leaderboard-other';
+                return `
+                    <div class="leaderboard-item ${rankClass}">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="rank">#${index + 1}</div>
+                            ${player.isHost ? '👑' : ''}
+                            <span style="font-size: 20px; font-weight: bold;">${player.name}</span>
+                        </div>
+                        <div style="font-size: 28px; font-weight: bold;">${player.score}</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (results.length > 0) {
+                document.getElementById('detailedResultsContainer').classList.remove('hidden');
+                const detailedResults = document.getElementById('detailedResults');
+                detailedResults.innerHTML = results.map(result => `
+                    <div class="result-item">
+                        <div class="result-header">
+                            <span class="result-name">${result.playerName}</span>
+                            <span class="result-score">+${result.score}</span>
+                        </div>
+                        <div class="answers-grid">
+                            ${Object.entries(result.answers).map(([cat, ans]) => `
+                                <div class="answer-item">
+                                    <span class="answer-label">${cat}:</span>
+                                    <span class="answer-value ${ans && ans.startsWith(selectedLetter) ? 'answer-correct' : 'answer-incorrect'}">
+                                        ${ans || '-'}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('detailedResultsContainer').classList.add('hidden');
+            }
+
+            if (isHost) {
+                document.getElementById('hostResultControls').classList.remove('hidden');
+            } else {
+                document.getElementById('hostResultControls').classList.add('hidden');
+            }
+
+            startLoadInterval();
+        }
+
+        async function startNewRound() {
+            if (!isHost) return;
+
+            hasCompleted = false;
+            selectedLetter = '';
+            timeLeft = 60;
+            results = [];
+            categories.forEach(cat => cat.value = '');
+
+            await updateGameState({
+                gameState: 'lobby',
+                selectedLetter: '',
+                gameActive: false,
+                timeLeft: 60,
+                results: []
+            });
+
+            showLobby();
+        }
+
+        function leaveRoom() {
+            if (timerInterval) clearInterval(timerInterval);
+            if (loadInterval) clearInterval(loadInterval);
+            
+            gameState = 'setup';
+            roomCode = '';
+            playerId = '';
+            isHost = false;
+            players = [];
+            hasCompleted = false;
+            
+            showScreen('setup');
+        }
+
+        async function updateGameState(updates) {
+            if (!roomCode) return;
+
+            try {
+                let game = {};
+                try {
+                    const gameData = await window.storage.get(`game:${roomCode}`, true);
+                    if (gameData) game = JSON.parse(gameData.value);
+                } catch (e) {}
+
+                game = { ...game, ...updates };
+                await window.storage.set(`game:${roomCode}`, JSON.stringify(game), true);
+            } catch (error) {
+                console.error('Error updating game state:', error);
+            }
+        }
+
+        function startLoadInterval() {
+            if (loadInterval) clearInterval(loadInterval);
+            
+            loadInterval = setInterval(async () => {
+                if (!roomCode) return;
+
+                try {
+                    const gameData = await window.storage.get(`game:${roomCode}`, true);
+                    if (gameData) {
+                        const game = JSON.parse(gameData.value);
+                        players = game.players || [];
+
+                        if (gameState === 'lobby') {
+                            updatePlayersList();
+                            if (game.gameState === 'playing' && !isHost) {
+                                selectedLetter = game.selectedLetter;
+                                timeLeft = game.timeLeft;
+                                gameActive = game.gameActive;
+                                showPlaying();
+                            }
+                        } else if (gameState === 'playing') {
+                            if (!isHost) {
+                                timeLeft = game.timeLeft || timeLeft;
+                                updateTimerDisplay();
+                            }
+                            if (game.gameState === 'results') {
+                                selectedLetter = game.selectedLetter;
+                                results = game.results || [];
+                                showResults();
+                            }
+                        } else if (gameState === 'results') {
+                            if (game.gameState === 'lobby' && !isHost) {
+                                showLobby();
+                            }
+                            players = game.players || players;
+                            results = game.results || results;
+                            if (document.getElementById('resultsScreen').classList.contains('hidden') === false) {
+                                showResults();
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading game state:', error);
+                }
+            }, 2000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('setup');
+        });
+    </script>
+</body>
+</html>
